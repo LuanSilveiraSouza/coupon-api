@@ -1,0 +1,135 @@
+openapi: 3.0.3
+info:
+  title: Coupon API
+  description: API for managing coupon entities with soft delete and expiration validation.
+  version: 1.0.0
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+paths:
+  /health:
+    get:
+      summary: Health check
+      description: Returns application health status.
+      responses:
+        '200':
+          description: Application is up
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status:
+                    type: string
+                    example: Application is UP
+  /api/coupon:
+    post:
+      summary: Create a coupon
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CouponRequest'
+      responses:
+        '201':
+          description: Coupon created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coupon'
+        '400':
+          description: Validation error or invalid expiration
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Expiration date must not be before current date: 2026-06-02T17:14:45.180Z"
+  /api/coupon/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    get:
+      summary: Get coupon by ID
+      responses:
+        '200':
+          description: Coupon found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Coupon'
+        '404':
+          description: Coupon not found
+    delete:
+      summary: Delete coupon by ID
+      description: Updates coupon status to DELETED.
+      responses:
+        '204':
+          description: Coupon deleted
+        '400':
+          description: Coupon already deleted
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: Coupon with id 778f3912-3ce0-4ced-9037-157e75f4dd00 is already deleted.
+        '404':
+          description: Coupon not found
+components:
+  schemas:
+    CouponRequest:
+      type: object
+      required:
+        - code
+        - description
+        - discountValue
+        - expirationDate
+      properties:
+        code:
+          type: string
+          example: ABC123
+        description:
+          type: string
+          example: 5% off select items
+        discountValue:
+          type: number
+          format: decimal
+          example: 0.5
+        expirationDate:
+          type: string
+          format: date-time
+          example: '2026-06-02T17:14:45.180Z'
+        published:
+          type: boolean
+          example: false
+    Coupon:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        code:
+          type: string
+        description:
+          type: string
+        discountValue:
+          type: number
+          format: decimal
+        expirationDate:
+          type: string
+          format: date-time
+          example: '2026-06-02T17:14:45.180Z'
+        published:
+          type: boolean
+        redeemed:
+          type: boolean
+        status:
+          type: string
+          enum:
+            - ACTIVE
+            - INACTIVE
+            - DELETED

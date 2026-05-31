@@ -42,7 +42,7 @@ public class CouponController {
         return ResponseEntity.created(URI.create("/coupons/" + saved.getId())).body(saved);
     }
 
-        @DeleteMapping("/{id}")
+    @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteById(@PathVariable UUID id) {
         if (!couponService.delete(id)) {
             return ResponseEntity.notFound().build();
@@ -51,12 +51,12 @@ public class CouponController {
     }
 
     @ExceptionHandler(CouponAlreadyDeletedException.class)
-    public ResponseEntity<Void> handleAlreadyDeleted() {
-        return ResponseEntity.badRequest().build();
+    public ResponseEntity<String> handleAlreadyDeleted(CouponAlreadyDeletedException exception) {
+        return ResponseEntity.badRequest().body(exception.getMessage());
     }
 
     @ExceptionHandler(CouponExpirationInvalidException.class)
-    public ResponseEntity<Void> handleInvalidExpiration() {
-        return ResponseEntity.badRequest().build();
+    public ResponseEntity<String> handleInvalidExpiration(CouponExpirationInvalidException exception) {
+        return ResponseEntity.badRequest().body(exception.getMessage());
     }
 }

@@ -29,11 +29,11 @@ public class Coupon {
     @GeneratedValue
     private UUID id;
 
-    @Column(nullable = false)
+    @Column(length = 6, nullable = false)
     @NonNull
     private String code;
 
-    @Column(nullable = false)
+    @Column(length = 4096, nullable = false)
     @NonNull
     private String description;
 
@@ -52,4 +52,6 @@ public class Coupon {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Status status;
+
+    public Coupon() {}
 }
