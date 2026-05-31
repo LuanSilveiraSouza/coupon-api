@@ -3,7 +3,7 @@ package com.luanss.couponapi.usecase;
 import com.luanss.couponapi.exception.CouponExpirationInvalidException;
 import org.junit.jupiter.api.Test;
 
-import java.time.LocalDate;
+import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -14,17 +14,17 @@ class CouponExpirationValidationUseCaseTest {
 
     @Test
     void validateShouldNotThrowForTodayExpiration() {
-        assertDoesNotThrow(() -> useCase.validate(LocalDate.now()));
+        assertDoesNotThrow(() -> useCase.validate(Instant.now().plusMillis(1)));
     }
 
     @Test
     void validateShouldNotThrowForFutureExpiration() {
-        assertDoesNotThrow(() -> useCase.validate(LocalDate.now().plusDays(1)));
+        assertDoesNotThrow(() -> useCase.validate(Instant.now().plusSeconds(60)));
     }
 
     @Test
     void validateShouldThrowForPastExpiration() {
-        assertThrows(CouponExpirationInvalidException.class, () -> useCase.validate(LocalDate.now().minusDays(1)));
+        assertThrows(CouponExpirationInvalidException.class, () -> useCase.validate(Instant.now().minusSeconds(60)));
     }
 
     @Test

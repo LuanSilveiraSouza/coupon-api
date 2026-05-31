@@ -9,13 +9,12 @@ import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
-import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import lombok.Setter;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.UUID;
 
 @Entity
@@ -44,7 +43,7 @@ public class Coupon {
 
     @Column(nullable = false)
     @NonNull
-    private LocalDate expirationDate;
+    private Instant expirationDate;
 
     private boolean published = false;
 

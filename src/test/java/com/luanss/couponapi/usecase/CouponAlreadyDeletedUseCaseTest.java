@@ -6,7 +6,7 @@ import com.luanss.couponapi.model.Status;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.Instant;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -17,16 +17,30 @@ class CouponAlreadyDeletedUseCaseTest {
 
     @Test
     void validateShouldNotThrowForActiveCoupon() {
-        Coupon coupon = new Coupon("CODE", "Description", BigDecimal.valueOf(0.5), LocalDate.now());
-        coupon.setStatus(Status.ACTIVE);
+        Coupon coupon = new Coupon(
+                null,
+                "CODE",
+                "Description",
+                BigDecimal.valueOf(0.5),
+                Instant.now().plusSeconds(3600),
+                false,
+                false,
+                Status.ACTIVE);
 
         assertDoesNotThrow(() -> useCase.validate(coupon));
     }
 
     @Test
     void validateShouldThrowWhenCouponIsDeleted() {
-        Coupon coupon = new Coupon("CODE", "Description", BigDecimal.valueOf(0.5), LocalDate.now());
-        coupon.setStatus(Status.DELETED);
+        Coupon coupon = new Coupon(
+                null,
+                "CODE",
+                "Description",
+                BigDecimal.valueOf(0.5),
+                Instant.now().plusSeconds(3600),
+                false,
+                false,
+                Status.DELETED);
 
         assertThrows(CouponAlreadyDeletedException.class, () -> useCase.validate(coupon));
     }

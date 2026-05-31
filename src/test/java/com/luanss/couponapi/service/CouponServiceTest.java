@@ -16,7 +16,7 @@ import org.mockito.Spy;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -35,9 +35,8 @@ import static org.mockito.Mockito.mock;
 class CouponServiceTest {
 
     private CouponRepository couponRepository;
-
-    @Spy
     private CouponService couponService;
+    private CouponService couponServiceSpy;
 
     @Mock
     private CouponAlreadyDeletedUseCase couponAlreadyDeletedUseCase;
@@ -60,6 +59,7 @@ class CouponServiceTest {
                 couponCodeNormalizationUseCase,
                 couponDiscountNormalizationUseCase,
                 couponExpirationValidationUseCase);
+        couponServiceSpy = spy(couponService);
     }
 
     @Test
@@ -68,7 +68,7 @@ class CouponServiceTest {
         request.setCode("A!B@C#1");
         request.setDescription("Test coupon");
         request.setDiscountValue(BigDecimal.valueOf(0.3));
-        request.setExpirationDate(LocalDate.now().plusDays(1));
+        request.setExpirationDate(Instant.now().plusSeconds(3600));
         request.setPublished(true);
 
         when(couponCodeNormalizationUseCase.normalize(request.getCode())).thenReturn("ABC1");
@@ -77,7 +77,7 @@ class CouponServiceTest {
         doNothing().when(couponExpirationValidationUseCase).validate(request.getExpirationDate());
         when(couponRepository.save(any(Coupon.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        Coupon created = couponService.create(request);
+        Coupon created = couponServiceSpy.create(request);
 
         assertEquals("ABC1", created.getCode());
         assertEquals(BigDecimal.valueOf(0.5), created.getDiscountValue());
@@ -89,14 +89,21 @@ class CouponServiceTest {
     @Test
     void deleteShouldCallRepositorySaveWhenCouponExists() {
         UUID id = UUID.randomUUID();
-        Coupon coupon = new Coupon("CODE01", "Existing", BigDecimal.valueOf(0.5), LocalDate.now().plusDays(1));
-        coupon.setStatus(Status.ACTIVE);
+        Coupon coupon = new Coupon(
+                null,
+                "CODE01",
+                "Existing",
+                BigDecimal.valueOf(0.5),
+                Instant.now().plusSeconds(3600),
+                false,
+                false,
+                Status.ACTIVE);
 
         when(couponRepository.findById(id)).thenReturn(Optional.of(coupon));
         doNothing().when(couponAlreadyDeletedUseCase).validate(coupon);
         when(couponRepository.save(any(Coupon.class))).thenAnswer(invocation -> invocation.getArgument(0));
 
-        boolean deleted = couponService.delete(id);
+        boolean deleted = couponServiceSpy.delete(id);
 
         assertTrue(deleted);
         verify(couponRepository, times(1)).save(eq(coupon));

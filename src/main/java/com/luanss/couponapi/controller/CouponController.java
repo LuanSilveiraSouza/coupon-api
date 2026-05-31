@@ -20,7 +20,7 @@ import java.net.URI;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/coupons")
+@RequestMapping("/api/coupon")
 public class CouponController {
 
     private final CouponService couponService;
