@@ -1,4 +1,4 @@
-package com.luanss.couponapi;
+package com.luanss.couponapi.controller;
 
 import java.util.Map;
 
