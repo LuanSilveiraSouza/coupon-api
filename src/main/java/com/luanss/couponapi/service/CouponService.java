@@ -44,8 +44,10 @@ public class CouponService {
     @Transactional
     public Coupon create(CouponRequest request) {
         couponExpirationValidationUseCase.validate(request.getExpirationDate());
+        
         String normalizedCode = couponCodeNormalizationUseCase.normalize(request.getCode());
         var discountValue = couponDiscountNormalizationUseCase.normalize(request.getDiscountValue());
+
         Coupon coupon = new Coupon(
             normalizedCode,
             request.getDescription(),
